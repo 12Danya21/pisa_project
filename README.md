@@ -1,39 +1,32 @@
-# PISA 2022 — school characteristics and mathematics
+# PISA 2022: School Resources, Socioeconomic Status and Mathematics Performance
 
-Seven-system analysis: Germany, Estonia, Spain, France, Italy, Poland and the Ukrainian regions surveyed in PISA 2022. The question is which resource associations remain after socioeconomic adjustment, and whether linear and nonlinear models agree. These observational analyses do not identify investment returns.
+Team project for F26_MDE-CO-02 Data Analytics (Constructor University).
+Authors: Dario Shandro, Danylo Redko, Alex Coronel, Danylo Baran.
 
-## Current results and provenance
+The study takes the perspective of an education ministry choosing between three investments: educational equipment, smaller classes and better-qualified teachers. Using the public OECD PISA 2022 student and school files (613,744 students, 21,629 schools, 80 education systems), it asks:
 
-- `notebooks/RQ1_RQ2.ipynb`: executed survey regression, ten PVs and 80 Fay-BRR replicates per system. RQ2b adds school intake.
-- `notebooks/PISA_2022_Final_ML_Clustering.ipynb`: revised RQ3/RQ4 entry point.
-- `results/revised/`: current outputs only, with run manifests.
-- `Docs/RESULTS_GUIDE.md`: explanations, old/new differences and limits of interpretation.
-- `Docs/CHANGELOG_AND_ROLLBACK.md`: change inventory and rollback instructions.
-- `history/pre_fix_49e71c4/`: exact pre-fix files, received RQ1/RQ2 and SHA-256 inventory. Historical material is not the current submission specification.
+- **RQ1** Which school factors correlate with mathematics performance: equipment, class size, teacher qualification?
+- **RQ2** What happens to those coefficients after controlling for family background (ESCS)?
+- **RQ3** Do a regression and a random forest agree on what matters? If not, why not?
+- **RQ4** Do education systems cluster into recognisable types?
 
-## Reproduce from the reviewed processed data
+The results are observational associations, not causal effects of investment.
 
-Use Python 3.12.4 to match the measured environment; numerical library versions are pinned below.
+## Repository contents
 
-```sh
-python -m pip install -r requirements.txt
-python scripts/reproduce.py
-```
+| Path | Contents |
+|---|---|
+| `notebooks/PISA_2022_Data_Analytics.ipynb` | Full analysis with outputs: data understanding and EDA, preprocessing, survey-weighted regression, predictive modelling, clustering, integrated findings |
+| `report/PISA_2022_Report.docx` | Final written report |
+| `requirements.txt` | Python packages used |
 
-Place the team's unchanged Parquet in `data/processed/pisa_cleaned_dataset.parquet`. The review package includes that file; Git excludes it. Its exact hash, source, dimensions and access instructions are in `data/DATA_MANIFEST.json`. Runners reject a different version to prevent silently mixed samples. A recipient without the package must obtain the reviewed file from the team, or rebuild and explicitly review/register the new hash; no public processed-data download URL has been invented.
+## Reproducing the analysis
 
-For a partial rerun, execute the relevant script, then `python scripts/finalize_outputs.py` and `python scripts/validate_revision.py` to refresh/check the output inventory.
+1. Download the PISA 2022 student and school questionnaire data (SAS format) from the [official OECD PISA 2022 database](https://www.oecd.org/en/data/datasets/pisa-2022-database.html).
+2. Place `CY08MSP_SCH_QQQ.SAS7BDAT` and `CY08MSP_STU_QQQ.SAS7BDAT` in a `data/raw/` folder.
+3. In the first code cell of the notebook, set `project_folder` to the folder that contains `data/raw/` (it currently points to the author's local path).
+4. Install the packages (`pip install -r requirements.txt`) and run the notebook from top to bottom.
 
-Both analytical notebooks may be run from the repository root or `notebooks/`. The revised ML notebook invokes the same script, so there is one implementation. RF settings are fixed at 100 trees and minimum leaf size 5, inherited from the original analysis; there is no tuning on the test data. Both LR and RF use seeds 42, 7 and 2026, ten separate PV fits and school-isolated tests. Population-weight sensitivity uses seed 42. Baselines are overall and country training means. Predictive metrics have no design-based confidence intervals; variation across PVs/permutations/splits is descriptive.
+The raw OECD files are not stored in this repository because of their size.
 
-The main RQ3 includes EDUSHORT, CLSIZE, PROATCE_10PP, ESCS, SCH_ESCS and country indicators, with equal country weight separately in training and testing. Train-only medians replace flagged missing values. School ESCS uses observed background in that school, so prediction assumes that intake information is available. RQ4 uses observed-only weighted country means of EDUSHORT, CLSIZE, PROATCE_10PP and ESCS; coverage and leave-feature-out sensitivities are exported. It is exploratory, not a validated typology.
-
-## Rebuild from OECD files
-
-Download the PISA 2022 student and school SAS datasets from the [official OECD database](https://www.oecd.org/en/data/datasets/pisa-2022-database.html). Extract `CY08MSP_SCH_QQQ.SAS7BDAT` and `CY08MSP_STU_QQQ.SAS7BDAT` to `data/raw/` and run `notebooks/Data Engineering & Pipeline Lead_FINAL (3).ipynb`. The pipeline retains 14 systems and exports the processed Parquet; each analysis selects the agreed seven. Raw files were not available for this revision, so a raw rebuild and identity with the reviewed hash are not claimed. Do not overwrite the reviewed file without retaining its copy and provenance.
-
-Initial exploration is retained only in `history/pre_fix_49e71c4/notebooks/01_initial_exploration.ipynb`. Old-model checks are in `history/legacy_tools/run_checks.py`; neither is part of the current reproduction route. Redundant CSV aliases and the old requirements alias have been removed. Use `requirements.txt` and the canonical results under `results/revised/`.
-
-## Submission scope
-
-See `PROJECT_NOTES.md` for the Data Analytics briefing checklist, team roles and dates. An initial report with the four-sentence recommendation is in `report/PISA_report_draft.md`; the editable Word copy is distributed in the review package. Slides remain to be assembled. Team contributions and the project lead’s integration role are documented in `Docs/TEAM_CONTRIBUTIONS.md`. Hackathon formatting/deadline rules do not apply to this project.
+Earlier versions of the analysis (seven-system pipeline, scripts and intermediate results) remain available in the Git history.
